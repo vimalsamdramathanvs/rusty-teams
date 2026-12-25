@@ -224,7 +224,7 @@ static NEXT_PICTURE_ID: AtomicU64 = AtomicU64::new(1);
 
 pub struct PicturePlanes {
     /// Unique per built picture, so a GPU copy of it can tell when it is stale.
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    #[cfg_attr(not(any(target_os = "linux", windows)), allow(dead_code))]
     pub(crate) id: u64,
     width: usize,
     height: usize,

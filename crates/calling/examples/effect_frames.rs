@@ -32,7 +32,7 @@ use calling::effect_metrics::{
     ClipAccumulator, ClipMetadata, ClipReport, RegionMask, StepTimings, compare_i420_parity,
 };
 use calling::effects::EffectsStage;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 use calling::gpu_effects::GpuEffects;
 use calling::mask::Mask;
 use calling::matte::{Planes, refine, tighten_edges};
@@ -529,13 +529,13 @@ fn replay_clip(
         errors: errors.clone(),
     });
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     let mut gpu = if use_gpu {
         GpuEffects::new().ok()
     } else {
         None
     };
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     let _ = use_gpu;
 
     if let Some(dir) = save_dir {
@@ -589,7 +589,7 @@ fn replay_clip(
         composite(&mut cpu_frame, &matte, backdrop);
         let composite_ms = comp_t0.elapsed().as_secs_f64() * 1000.0;
 
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", windows))]
         let (gpu_compose_ms, gpu_parity) = match gpu.as_mut() {
             Some(effects) => {
                 let mut gpu_frame = copy_of(frame);
@@ -608,7 +608,7 @@ fn replay_clip(
             }
             None => (None, None),
         };
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", windows)))]
         let (gpu_compose_ms, gpu_parity): (Option<f64>, Option<(u8, usize, usize)>) = (None, None);
 
         if let Some(dir) = save_dir {

@@ -331,7 +331,7 @@ fn main() {
         "blur compose i420 {SEND_WIDTH}x{SEND_HEIGHT} (incl. frame fill): {:.2} ms/frame",
         milliseconds_per_frame(started)
     );
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     gpu_against_cpu(&oval, &backdrop);
     let source = send_frame();
     let crop = Crop {
@@ -361,8 +361,13 @@ fn process_cpu() -> std::time::Duration {
     std::time::Duration::new(time.tv_sec as u64, time.tv_nsec as u32)
 }
 
+#[cfg(not(target_os = "linux"))]
+fn process_cpu() -> std::time::Duration {
+    std::time::Duration::ZERO
+}
+
 /// Background replacement in the call path: matte refinement and composite, CPU and GPU.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 fn gpu_against_cpu(mask: &calling::mask::Mask, picture: &PicturePlanes) {
     let report = |label: &str, run: &mut dyn FnMut()| {
         run();
