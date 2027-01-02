@@ -546,7 +546,17 @@ pub(super) fn element_view(
         CardElement::CodeBlock(_) | CardElement::CompoundButton(_)
     );
     if !tells_itself {
-        context.tell(|lines| element.push_own_lines(lines));
+        context.tell(|lines| {
+            if let CardElement::Text(text) = element
+                && let Some(spans) = context.element_text(element_id)
+            {
+                let mut shown = text.clone();
+                shown.spans = spans.to_vec();
+                CardElement::Text(shown).push_own_lines(lines);
+            } else {
+                element.push_own_lines(lines);
+            }
+        });
     }
     if has_controls(element) {
         context.count_control();
